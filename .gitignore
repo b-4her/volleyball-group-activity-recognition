@@ -22,3 +22,4 @@ runs/
 *.pkl
 
 materials/
+.DS_Store
