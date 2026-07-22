@@ -20,3 +20,5 @@ models/
 checkpoints/
 runs/
 *.pkl
+
+materials/
