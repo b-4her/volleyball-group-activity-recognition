@@ -187,3 +187,37 @@ def find_clip(
             return clip
 
     raise ValueError(f"No clip matched video_id={video_id!r}, clip_id={clip_id!r}.")
+
+
+def select_clips(
+    clips: list[VolleyballClip],
+    video_id: str | None = None,
+    clip_id: str | None = None,
+) -> list[VolleyballClip]:
+    """Return every clip matching optional video and clip identifiers.
+
+    Args:
+        clips: Candidate clip records.
+        video_id: Optional video identifier. When supplied alone, every clip
+            from that video is returned.
+        clip_id: Optional target-frame/clip identifier.
+
+    Returns:
+        Clips matching all supplied identifiers, preserving their input order.
+
+    Raises:
+        ValueError: If no clip matches the requested identifiers.
+    """
+
+    selected_clips = [
+        clip
+        for clip in clips
+        if (video_id is None or clip.video_id == video_id)
+        and (clip_id is None or clip.clip_id == clip_id)
+    ]
+
+    if not selected_clips:
+        raise ValueError(
+            f"No clips matched video_id={video_id!r}, clip_id={clip_id!r}."
+        )
+    return selected_clips

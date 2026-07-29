@@ -15,7 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from volleyball_gar.backbones import ResNet50Backbone
-from volleyball_gar.data import discover_clips, find_clip, load_dataset_config
+from volleyball_gar.data import discover_clips, load_dataset_config, select_clips
 from volleyball_gar.data.feature_extraction import (
     default_feature_output_root,
     extract_clip_features,
@@ -54,15 +54,18 @@ def main() -> None:
     clips = discover_clips(config)
 
     if args.video_id is not None or args.clip_id is not None:
-        clips = [
-            find_clip(
-                clips,
-                video_id=args.video_id,
-                clip_id=args.clip_id,
-            )
-        ]
+        clips = select_clips(
+            clips,
+            video_id=args.video_id,
+            clip_id=args.clip_id,
+        )
     if args.max_clips is not None:
         clips = clips[: args.max_clips]
+
+    print(
+        f"Selected {len(clips)} clip(s)"
+        f" for video_id={args.video_id!r}, clip_id={args.clip_id!r}."
+    )
 
     output_root = args.output_root or default_feature_output_root(
         config,

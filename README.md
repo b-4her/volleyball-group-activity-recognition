@@ -239,7 +239,7 @@ same.
 ## Grex Slurm preprocessing
 
 The feature-preparation job is a Slurm array with one task per source video.
-At most two videos run concurrently, and current feature caches are skipped so
+At most ten videos run concurrently, and current feature caches are skipped so
 the job can be resumed safely. Outdated temporal-window caches are rebuilt.
 
 Submit jobs from the repository root. The job loads `python/3.11` and uses
@@ -283,6 +283,23 @@ The current data-contract tests use the Python standard library:
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
+
+## Research computing
+
+Large-scale preprocessing, training, and evaluation for this project were
+carried out on the University of Manitoba's Grex high-performance computing
+system during my work as an Undergraduate Student Research Awards (USRA)
+student researcher at the University of Manitoba.
+
+This repository uses Slurm to submit batch and array jobs to Grex. The workflow
+is similar to the Slurm-based job-submission workflow used on Digital Research
+Alliance of Canada systems, although available partitions, accounts, and
+hardware may differ between clusters.
+
+Resources:
+
+- [University of Manitoba Grex documentation](https://umanitoba.ca/information-services-technology/research-computing/um-high-performance-computing-system-grex)
+- [Digital Research Alliance of Canada: Running jobs](https://docs.alliancecan.ca/wiki/Running_jobs)
 
 ## Papers
 

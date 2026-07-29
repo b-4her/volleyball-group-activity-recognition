@@ -18,7 +18,7 @@
 #SBATCH --mem=32G
 #SBATCH --gpus=1
 #SBATCH --time=0-08:00:00
-#SBATCH --array=0-54%2
+#SBATCH --array=0-54%10
 #SBATCH --output=slurm/logs/%x-%A_%a.out
 
 set -euo pipefail

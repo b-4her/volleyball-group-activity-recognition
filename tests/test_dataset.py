@@ -9,7 +9,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from volleyball_gar.data.config import load_dataset_config
-from volleyball_gar.data.dataset import discover_clips, find_clip
+from volleyball_gar.data.dataset import (
+    VolleyballClip,
+    discover_clips,
+    find_clip,
+    select_clips,
+)
 
 
 class DatasetDiscoveryTests(unittest.TestCase):
@@ -83,6 +88,38 @@ class DatasetDiscoveryTests(unittest.TestCase):
             with patch.dict(os.environ, {}, clear=True):
                 with self.assertRaisesRegex(ValueError, "unset environment variable"):
                     load_dataset_config(config_file)
+
+    def test_selecting_video_returns_all_of_its_clips(self) -> None:
+        clips = [
+            VolleyballClip(
+                video_id="7",
+                clip_id="100",
+                frame_dir=Path("videos/7/100"),
+                tracking_file=Path("tracking/7/100/100.txt"),
+                group_label="r_set",
+            ),
+            VolleyballClip(
+                video_id="7",
+                clip_id="200",
+                frame_dir=Path("videos/7/200"),
+                tracking_file=Path("tracking/7/200/200.txt"),
+                group_label="l_pass",
+            ),
+            VolleyballClip(
+                video_id="10",
+                clip_id="300",
+                frame_dir=Path("videos/10/300"),
+                tracking_file=Path("tracking/10/300/300.txt"),
+                group_label="r_spike",
+            ),
+        ]
+
+        selected_clips = select_clips(clips, video_id="7")
+
+        self.assertEqual(
+            [clip.clip_id for clip in selected_clips],
+            ["100", "200"],
+        )
 
 
 if __name__ == "__main__":
