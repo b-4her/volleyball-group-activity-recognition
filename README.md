@@ -188,6 +188,32 @@ root:
 cd ~/projects/def-cjhuofw-ab/b4her/volleyball-group-activity-recognition
 ```
 
+Create the Grex Python environment once:
+
+```bash
+bash slurm/setup_environment.sh
+```
+
+The setup script loads `python/3.11`, creates an ignored `.venv` inside the
+repository, installs `requirements.txt` from the Alliance wheelhouse, and
+verifies all imports. If Grex provides a different Python 3.11 module name, find
+it with `module spider python` and override the default:
+
+```bash
+export VOLLEYBALL_PYTHON_MODULE=python/3.11.5
+bash slurm/setup_environment.sh
+```
+
+Activate the environment for interactive inspection commands:
+
+```bash
+module load python/3.11
+source .venv/bin/activate
+```
+
+If `VOLLEYBALL_PYTHON_MODULE` was overridden during setup, load that same module
+interactively and keep the variable exported when submitting Slurm jobs.
+
 Inspect the full dataset:
 
 ```bash
@@ -215,13 +241,9 @@ The feature-preparation job is a Slurm array with one task per source video.
 At most two videos run concurrently, and current feature caches are skipped so
 the job can be resumed safely. Outdated temporal-window caches are rebuilt.
 
-Submit jobs from the repository root. If the correct Python environment is
-already active, no environment variables are required. Otherwise, point the
-job to its Python executable:
-
-```bash
-export VOLLEYBALL_PYTHON=/path/to/venv/bin/python
-```
+Submit jobs from the repository root. The job loads `python/3.11` and uses
+`.venv/bin/python` automatically, so an interactive environment does not need
+to remain activated.
 
 First submit one clip as a GPU and pretrained-weight smoke test:
 

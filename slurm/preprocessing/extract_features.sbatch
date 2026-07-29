@@ -5,7 +5,8 @@
 #
 # Optional:
 #   VOLLEYBALL_PROJECT_ROOT  Defaults to the Slurm submission directory.
-#   VOLLEYBALL_PYTHON        Defaults to `python`.
+#   VOLLEYBALL_ENV_DIR       Defaults to <project root>/.venv.
+#   VOLLEYBALL_PYTHON_MODULE Defaults to python/3.11.
 #   VOLLEYBALL_CONFIG        Defaults to configs/data/grex_full.yaml.
 #   VOLLEYBALL_DEVICE        Defaults to cuda.
 
@@ -23,7 +24,7 @@
 set -euo pipefail
 
 project_root="${VOLLEYBALL_PROJECT_ROOT:-${SLURM_SUBMIT_DIR:-}}"
-python_executable="${VOLLEYBALL_PYTHON:-python}"
+python_module="${VOLLEYBALL_PYTHON_MODULE:-python/3.11}"
 data_config="${VOLLEYBALL_CONFIG:-configs/data/grex_full.yaml}"
 device="${VOLLEYBALL_DEVICE:-cuda}"
 video_id="${SLURM_ARRAY_TASK_ID:?SLURM_ARRAY_TASK_ID must identify a video.}"
@@ -32,8 +33,15 @@ if [[ -z "${project_root}" ]]; then
     echo "Set VOLLEYBALL_PROJECT_ROOT or submit this job from the repository root." >&2
     exit 2
 fi
+environment_dir="${VOLLEYBALL_ENV_DIR:-${project_root}/.venv}"
+python_executable="${environment_dir}/bin/python"
+
+module purge
+module load "${python_module}"
+
 if [[ ! -x "${python_executable}" ]] && ! command -v "${python_executable}" >/dev/null 2>&1; then
-    echo "Python executable is unavailable: ${python_executable}" >&2
+    echo "Grex environment is unavailable: ${python_executable}" >&2
+    echo "Create it first with: bash slurm/setup_environment.sh" >&2
     exit 2
 fi
 
@@ -53,6 +61,7 @@ fi
 echo "Starting video ${video_id} on $(hostname) at $(date)"
 echo "Project root: ${project_root}"
 echo "Data config: ${data_config}"
+echo "Python module: ${python_module}"
 echo "Python: ${python_executable}"
 if [[ "${device}" == cuda* ]] && command -v nvidia-smi >/dev/null 2>&1; then
     nvidia-smi
