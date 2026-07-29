@@ -1,0 +1,9 @@
+# Full dataset stored inside the Grex repository checkout.
+data:
+  frames_root: data/raw/videos
+  tracking_root: data/raw/volleyball_tracking_annotation
+  labels_root: data/raw/videos
+  processed_root: data/processed
+  # Retain target-5 through target+4: 5 before, target, and 4 after.
+  frames_before: 5
+  frames_after: 4

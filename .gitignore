@@ -15,11 +15,13 @@ venv/
 .DS_Store
 
 # Project outputs
-data/
-models/
-checkpoints/
-runs/
+/data/
+/models/
+/checkpoints/
+/runs/
 *.pkl
 
-materials/
+/materials/
+/slurm/logs/*
+!/slurm/logs/.gitkeep
 .DS_Store

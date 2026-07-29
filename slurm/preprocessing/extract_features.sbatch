@@ -1,0 +1,67 @@
+#!/bin/bash
+#
+# Extract one Volleyball video's ResNet-50 features per Slurm array task.
+# The same Python entry point and configuration contract are used locally.
+#
+# Optional:
+#   VOLLEYBALL_PROJECT_ROOT  Defaults to the Slurm submission directory.
+#   VOLLEYBALL_PYTHON        Defaults to `python`.
+#   VOLLEYBALL_CONFIG        Defaults to configs/data/grex_full.yaml.
+#   VOLLEYBALL_DEVICE        Defaults to cuda.
+
+#SBATCH --job-name=volleyball-features
+#SBATCH --partition=gpu
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=6
+#SBATCH --mem=32G
+#SBATCH --gpus=1
+#SBATCH --time=0-08:00:00
+#SBATCH --array=0-54%2
+#SBATCH --output=slurm/logs/%x-%A_%a.out
+
+set -euo pipefail
+
+project_root="${VOLLEYBALL_PROJECT_ROOT:-${SLURM_SUBMIT_DIR:-}}"
+python_executable="${VOLLEYBALL_PYTHON:-python}"
+data_config="${VOLLEYBALL_CONFIG:-configs/data/grex_full.yaml}"
+device="${VOLLEYBALL_DEVICE:-cuda}"
+video_id="${SLURM_ARRAY_TASK_ID:?SLURM_ARRAY_TASK_ID must identify a video.}"
+
+if [[ -z "${project_root}" ]]; then
+    echo "Set VOLLEYBALL_PROJECT_ROOT or submit this job from the repository root." >&2
+    exit 2
+fi
+if [[ ! -x "${python_executable}" ]] && ! command -v "${python_executable}" >/dev/null 2>&1; then
+    echo "Python executable is unavailable: ${python_executable}" >&2
+    exit 2
+fi
+
+cd "${project_root}"
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-6}"
+export PYTHONUNBUFFERED=1
+
+if [[ ! -d "data/raw/videos" ]]; then
+    echo "Full Grex frames were not found under ${project_root}/data/raw/videos." >&2
+    exit 2
+fi
+if [[ ! -d "data/raw/volleyball_tracking_annotation" ]]; then
+    echo "Tracking annotations were not found under ${project_root}/data/raw." >&2
+    exit 2
+fi
+
+echo "Starting video ${video_id} on $(hostname) at $(date)"
+echo "Project root: ${project_root}"
+echo "Data config: ${data_config}"
+echo "Python: ${python_executable}"
+if [[ "${device}" == cuda* ]] && command -v nvidia-smi >/dev/null 2>&1; then
+    nvidia-smi
+fi
+
+"${python_executable}" scripts/extract_features.py \
+    --config "${data_config}" \
+    --video-id "${video_id}" \
+    --device "${device}" \
+    "$@"
+
+echo "Finished video ${video_id} at $(date)"
