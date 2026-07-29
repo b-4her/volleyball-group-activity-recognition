@@ -29,11 +29,14 @@ fi
 
 source "${environment_dir}/bin/activate"
 
-echo "Trying packages from the cluster wheelhouse."
-if ! python -m pip install --no-index -r requirements.txt; then
-    echo "No compatible cluster wheels were found; falling back to the standard package index."
-    python -m pip install -r requirements.txt
-fi
+echo "Installing the CUDA 12.6 PyTorch build used by Grex V100 GPUs."
+python -m pip install \
+    torch==2.8.0 \
+    torchvision==0.23.0 \
+    --index-url https://download.pytorch.org/whl/cu126
+
+echo "Installing the remaining project requirements."
+python -m pip install -r requirements.txt
 
 python - <<'PY'
 import cv2
@@ -48,6 +51,7 @@ print(f"PyYAML: {yaml.__version__}")
 print(f"OpenCV: {cv2.__version__}")
 print(f"PyTorch: {torch.__version__}")
 print(f"Torchvision: {torchvision.__version__}")
+print(f"PyTorch CUDA build: {torch.version.cuda}")
 print("CUDA is checked inside the GPU Slurm job, not on the login node.")
 PY
 

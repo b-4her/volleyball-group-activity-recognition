@@ -195,10 +195,10 @@ bash slurm/setup_environment.sh
 ```
 
 The setup script loads `python/3.11`, creates an ignored `.venv` inside the
-repository, and verifies all imports. It tries the cluster wheelhouse first and
-falls back to the standard Python package index when compatible cluster wheels
-are unavailable. If Grex provides a different Python 3.11 module name, find it
-with `module spider python` and override the default:
+repository, installs the pinned PyTorch and Torchvision pair with CUDA 12.6
+support, installs the remaining requirements, and verifies all imports. If Grex
+provides a different Python 3.11 module name, find it with
+`module spider python` and override the default:
 
 ```bash
 export VOLLEYBALL_PYTHON_MODULE=python/3.11.5
@@ -244,7 +244,9 @@ the job can be resumed safely. Outdated temporal-window caches are rebuilt.
 
 Submit jobs from the repository root. The job loads `python/3.11` and uses
 `.venv/bin/python` automatically, so an interactive environment does not need
-to remain activated.
+to remain activated. Before preprocessing begins, the job verifies that
+PyTorch can execute on its assigned GPU and supports the GPU's compute
+capability.
 
 First submit one clip as a GPU and pretrained-weight smoke test:
 

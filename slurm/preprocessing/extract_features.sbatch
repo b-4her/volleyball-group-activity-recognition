@@ -67,6 +67,33 @@ if [[ "${device}" == cuda* ]] && command -v nvidia-smi >/dev/null 2>&1; then
     nvidia-smi
 fi
 
+if [[ "${device}" == cuda* ]]; then
+    "${python_executable}" - <<'PY'
+import torch
+
+if not torch.cuda.is_available():
+    raise RuntimeError("PyTorch cannot access the GPU assigned to this Slurm job.")
+
+device_name = torch.cuda.get_device_name(0)
+device_capability = torch.cuda.get_device_capability(0)
+required_architecture = f"sm_{device_capability[0]}{device_capability[1]}"
+supported_architectures = torch.cuda.get_arch_list()
+
+if required_architecture not in supported_architectures:
+    raise RuntimeError(
+        f"PyTorch {torch.__version__} does not support {device_name} "
+        f"({required_architecture}). Built architectures: {supported_architectures}"
+    )
+
+# Launch one CUDA kernel so incompatible runtime builds fail before extraction.
+torch.ones(1, device="cuda").square()
+
+print(f"PyTorch: {torch.__version__}")
+print(f"PyTorch CUDA build: {torch.version.cuda}")
+print(f"GPU compatibility check passed: {device_name} ({required_architecture})")
+PY
+fi
+
 "${python_executable}" scripts/extract_features.py \
     --config "${data_config}" \
     --video-id "${video_id}" \
