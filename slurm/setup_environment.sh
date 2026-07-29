@@ -28,7 +28,12 @@ else
 fi
 
 source "${environment_dir}/bin/activate"
-python -m pip install --no-index -r requirements.txt
+
+echo "Trying packages from the cluster wheelhouse."
+if ! python -m pip install --no-index -r requirements.txt; then
+    echo "No compatible cluster wheels were found; falling back to the standard package index."
+    python -m pip install -r requirements.txt
+fi
 
 python - <<'PY'
 import cv2

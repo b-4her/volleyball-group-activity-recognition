@@ -195,9 +195,10 @@ bash slurm/setup_environment.sh
 ```
 
 The setup script loads `python/3.11`, creates an ignored `.venv` inside the
-repository, installs `requirements.txt` from the Alliance wheelhouse, and
-verifies all imports. If Grex provides a different Python 3.11 module name, find
-it with `module spider python` and override the default:
+repository, and verifies all imports. It tries the cluster wheelhouse first and
+falls back to the standard Python package index when compatible cluster wheels
+are unavailable. If Grex provides a different Python 3.11 module name, find it
+with `module spider python` and override the default:
 
 ```bash
 export VOLLEYBALL_PYTHON_MODULE=python/3.11.5
